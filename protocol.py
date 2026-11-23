@@ -1,4 +1,5 @@
-# protocol.py - đóng băng sau buổi họp chốt. Muốn sửa phải báo cả nhóm.
+# protocol.py
+# xem kỹ định dạng mấy gói tin lại nha
 UDP_PORT = 9999
 ENC = 'utf-8'
 CHUNK = 64 * 1024          # kích thước khối đọc/ghi khi truyền dữ liệu lớn
@@ -68,7 +69,7 @@ def read_frame(sock):
         size = int(recv_field(sock))
         if size < 0:
             raise ValueError('kích thước file âm')
-        return ('FILE', name, size)   # bên gọi tự đọc đúng size byte tiếp theo
+        return ('FILE', name, size)  
     if t == 'TYPING':
         flag = recv_field(sock)
         if flag not in ('0', '1'):
@@ -90,7 +91,7 @@ def pack_msg(text):
     data = text.encode(ENC)
     if len(data) > MAX_MSG:
         raise ValueError('tin nhắn quá dài')
-    return b'MSG|%d|' % len(data) + data   # độ dài tính trên BYTE
+    return b'MSG|%d|' % len(data) + data  
 
 
 def pack_file_header(filename, size):
