@@ -100,19 +100,26 @@ class ChatNode:
         except OSError:
             pass
 
-    def open_chat(self, peer_name):
+    def open_chat(self, peer_or_name):
+        if hasattr(peer_or_name, 'name'):
+            peer_name = peer_or_name.name
+            peer_obj = peer_or_name
+        else:
+            peer_name = peer_or_name
+            peer_obj = None
+
         with self._lock:
             conn = self._conns.get(peer_name)
 
         if conn is None:
-            peer = self.directory.find(peer_name)
+            peer = peer_obj or (
+                self.directory.find(peer_name) if self.directory else None
+            )
             if peer is None:
                 self.emit('error', text=f'Không tìm thấy peer {peer_name}')
                 return False
             try:
-                sock = socket.create_connection(
-                    (peer.ip, peer.tcp_port), timeout=3
-                )
+                sock = socket.create_connection((peer.ip, int(peer.tcp_port)), timeout=3)
                 sock.settimeout(None)
                 sock.sendall(pack_hi(self.name, self.tcp_port, 'chat'))
             except OSError as e:
@@ -130,9 +137,7 @@ class ChatNode:
                         existing.quiet = True
                         self._close_sock(existing.sock)
                     self._conns[peer.name] = conn
-                    threading.Thread(
-                        target=self._receive_loop, args=(conn,), daemon=True
-                    ).start()
+                    threading.Thread(target=self._receive_loop, args=(conn,), daemon=True).start()
         self._switch_to(conn.name)
         return True
 
@@ -196,18 +201,28 @@ class ChatNode:
     def send_message(self, text):
         with self._lock:
             conn = self._conns.get(self._current)
-            if conn is not None:
-                conn.history.append((self.name, text))
 
         if conn is None:
             self.emit('error', text='Chưa chọn ai để chat, dùng /chat')
             return
 
         try:
+            payload = pack_msg(text)
             with conn.send_lock:
-                conn.sock.sendall(pack_msg(text))
-        except OSError:
-            self._cleanup(conn, 'lost')
+                conn.sock.sendall(payload)
+        except (OSError, ValueError) as e:
+            if isinstance(e, ValueError):
+                self.emit('error', text=str(e))
+            else:
+                self._cleanup(conn, 'lost')
+                return
+
+        with self._lock:
+            if self._conns.get(self._current) is conn:
+                conn.history.append((self.name, text))
+
+    def set_typing(self, is_typing):
+        self.send_typing(is_typing)
 
     def send_typing(self, is_typing):
         with self._lock:
@@ -247,13 +262,12 @@ class ChatNode:
             return
         with self._lock:
             current_name = self._current
-        peer = self.directory.find(current_name) if current_name else None
+        peer = self.directory.find(current_name) if (current_name and self.directory) else None
         if peer is None:
             self.emit('error', text='Chưa chọn được người để gửi file')
             return
         threading.Thread(
-            target=_send_file, args=(self, peer, path), daemon=True
-        ).start()
+            target=_send_file, args=(self, peer, path), daemon=True).start()
 
     def shutdown(self):
         self._closing = True
