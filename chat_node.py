@@ -213,6 +213,7 @@ class ChatNode:
         except (OSError, ValueError) as e:
             if isinstance(e, ValueError):
                 self.emit('error', text=str(e))
+                return
             else:
                 self._cleanup(conn, 'lost')
                 return
