@@ -46,7 +46,7 @@ def send_file(node, peer, path):
             raise ConnectionError('bên nhận không xác nhận')
         
         node.emit('file_done', name = peer.name, filename = name, path = path, direction = 'send')
-    except OSError as e:
+    except (OSError, ValueError) as e:
         node.emit('file_error', name = peer.name, filename = name, reason = str(e), direction = 'send')
     finally:
         if sock:
