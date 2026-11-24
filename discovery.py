@@ -14,7 +14,18 @@ class Peer:
     status: str
     last_seen: float
 
-
+def _ip():
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(('8.8.8.8', 80))
+        return s.getsockname()[0]
+    except OSError:
+        try:
+            return socket.gethostbyname(socket.gethostname())
+        except OSError:
+            return ''
+    finally:
+        s.close()
 class PeerDirectory:
     INTERVAL = 3.0
     TIMEOUT = 10.0
@@ -26,6 +37,7 @@ class PeerDirectory:
         self.emit = emit
         self.status = 'online'
         self._broadcast_addr = broadcast_addr
+        self._targets = [broadcast_addr]
         self._peers = {}
         self._lock = threading.Lock()
         self._stop = threading.Event()
@@ -46,7 +58,20 @@ class PeerDirectory:
 
         tx = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         tx.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+        ip = _ip()
+        if ip and not ip.startswith('127.'):
+            try:
+                tx.bind((ip, 0))  # ép Windows gửi broadcast ra đúng card Wi-Fi/LAN
+            except OSError:
+                pass
 
+        # Gửi cả 255.255.255.255 lẫn broadcast mạng con (vd 192.168.1.255)
+        targets = {self._broadcast_addr}
+        if self._broadcast_addr == '255.255.255.255' and ip and not ip.startswith('127.'):
+            parts = ip.split('.')
+            if len(parts) == 4:
+                targets.add(f'{parts[0]}.{parts[1]}.{parts[2]}.255')
+        self._targets = list(targets)
         self._rx, self._tx = rx, tx
         threading.Thread(target=self._listen_loop, daemon=True).start()
         threading.Thread(target=self._broadcast_loop, daemon=True).start()
@@ -87,11 +112,12 @@ class PeerDirectory:
     def _send_hello(self):
         with self._lock:
             status = self.status
-        try:
-            data = pack_hello(self.name, self.tcp_port, status)
-            self._tx.sendto(data, (self._broadcast_addr, UDP_PORT))
-        except OSError:
-            pass
+        data = pack_hello(self.name, self.tcp_port, status)
+        for addr in self._targets:
+            try:
+                self._tx.sendto(data, (addr, UDP_PORT))
+            except OSError:
+                pass
 
     def _broadcast_loop(self):
         while not self._stop.is_set():
