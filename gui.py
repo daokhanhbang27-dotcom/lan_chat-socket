@@ -123,7 +123,6 @@ class ChatGUI:
         self.node = node
         self.q = uiqueue
         self.current = None
-        self._cache = []
         #Giao diện
         self.dark_mode_var = tk.BooleanVar(value=False)
         self.theme_name_var = tk.StringVar(value='Hồng Phấn')
@@ -548,7 +547,7 @@ class ChatGUI:
         self._adjust_input_height()
         if not event.char and event.keysym not in ('BackSpace', 'Delete'):
             return                                   # phím điều khiển, không phải đang gõ
-        if not self.current or not hasattr(self.node, 'set_typing'):
+        if not self.current or not hasattr(self.node, 'send_typing'):
             return
         content = self.entry.get('1.0', 'end-1c').strip()
         if not content or content.startswith('/'):
@@ -561,15 +560,15 @@ class ChatGUI:
         if not self._is_typing_sent or (now - self._last_typing_sent >= 2.0):
             self._is_typing_sent = True
             self._last_typing_sent = now
-            self.node.set_typing(True)
+            self.node.send_typing(True)
     def _notify_stop_typing(self):
         if self._typing_stop_job is not None:
             self.root.after_cancel(self._typing_stop_job)
             self._typing_stop_job = None
         if self._is_typing_sent:
             self._is_typing_sent = False
-            if hasattr(self.node, 'set_typing'):
-                self.node.set_typing(False)
+            if hasattr(self.node, 'send_typing'):
+                self.node.send_typing(False)
     def _reset_typing(self):
         # đổi hoặc đóng chat: bỏ trạng thái đang soạn của cuộc chat cũ
         if self._typing_stop_job is not None:

@@ -36,7 +36,7 @@ class _Timers:
 
 
 class FakeDirectory(_Timers):
-    def __init__(self, name, tcp_port, emit, simulate=True):
+    def __init__(self, name, tcp_port, emit, broadcast_addr='255.255.255.255', simulate=True):
         super().__init__()
         self.name, self.tcp_port, self.emit = name, tcp_port, emit
         self.simulate = simulate
@@ -130,7 +130,7 @@ class FakeNode(_Timers):
             self.emit('typing', name=target, is_typing=True)
             self.later(0.8, self._peer_says, target, 'echo: ' + text)
 
-    def set_typing(self, is_typing):
+    def send_typing(self, is_typing):
         pass                                
     def send_file(self, path):
         if not os.path.isfile(path):
