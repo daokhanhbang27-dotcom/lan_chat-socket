@@ -8,7 +8,7 @@ from tkinter import messagebox
 from protocol import MAX_NAME, ENC
 if '--fake' in sys.argv: # python main.py --fake: chạy với backend giả
     from tests.fakes import FakeDirectory as PeerDirectory
-    from tests.fakes import FakeNode as ChatNode
+    from chat_node import ChatNode
 else:
     from discovery import PeerDirectory
     from chat_node import ChatNode
