@@ -169,5 +169,3 @@ Chọn giao diện mạng đang kết nối (ví dụ **Wi-Fi**) trên Wireshark
 |**Đào Khánh Băng**|Thiết kế giao diện (GUI), Trải nghiệm người dùng \& Tích hợp hệ thống|`gui.py`, `main.py`, `tests/fakes.py`|
 |**Cả nhóm**|Thiết kế, đóng băng giao thức \& Kiểm thử thực tế|`protocol.py`, `PROTOCOL.md`|
 
-*(Cập nhật tên và MSSV các thành viên vào bảng trên trước khi nộp đồ án.)*
-
