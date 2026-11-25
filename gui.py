@@ -634,7 +634,7 @@ class ChatGUI:
             self.chat_header.config(text='Chưa kết nối với ai')
         self.refresh_peers() #làm mới để xóa số tin chưa đọc cũ
         if reason == 'bye':
-            self.show(f'[*] {name} left the chat', tag='sys')
+            self.show(f'[*] {name} rời cuộc trò chuyện', tag='sys')
         elif reason == 'lost':
             self.show(f'[!] Mất kết nối với {name}', tag='error')
         else:
