@@ -35,12 +35,12 @@
 ## 📂 Cấu trúc thư mục
 
 ```text
-lan\_chat-socket/
+lan_chat-socket/
 ├── main.py             # Điểm khởi chạy, cửa sổ đăng nhập, kiểm tra input và ghép các module
 ├── gui.py              # Giao diện Tkinter (ChatGUI), theme, typing indicator, xử lý lệnh \& sự kiện
 ├── discovery.py        # Module khám phá Peer và đồng bộ trạng thái online/away qua UDP Broadcast
-├── chat\_node.py        # Module quản lý kết nối TCP đa luồng, nhắn tin, typing, lịch sử \& unread
-├── file\_transfer.py    # Module gửi/nhận file nhị phân theo chunk 64 KB, file .part và xác nhận ACK
+├── chat_node.py        # Module quản lý kết nối TCP đa luồng, nhắn tin, typing, lịch sử \& unread
+├── file_transfer.py    # Module gửi/nhận file nhị phân theo chunk 64 KB, file .part và xác nhận ACK
 ├── protocol.py         # Định nghĩa hằng số và hàm đóng gói/đọc gói tin giao thức (đã đóng băng)
 ├── PROTOCOL.md         # Tài liệu đặc tả chi tiết giao thức ứng dụng của nhóm
 ├── downloads/          # Thư mục mặc định lưu các tệp tin nhận được
