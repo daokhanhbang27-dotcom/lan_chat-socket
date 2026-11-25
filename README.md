@@ -71,8 +71,8 @@ lan_chat-socket/
 ### 1\. Tải mã nguồn về máy
 
 ```bash
-git clone https://github.com/daokhanhbang27-dotcom/lan\_chat-socket.git
-cd lan\_chat-socket
+git clone https://github.com/daokhanhbang27-dotcom/lan_chat-socket.git
+cd lan_chat-socket
 ```
 
 ### 2\. Chạy chính thức trên 2 máy thật (cùng mạng LAN / Wi-Fi)
@@ -81,7 +81,7 @@ cd lan\_chat-socket
 
 > \*\*Lưu ý:\*\* Một số mạng Wi-Fi công cộng / trường học bật tính năng \*AP/Client Isolation\* sẽ chặn gói tin UDP Broadcast giữa các thiết bị. Khi chạy demo, ưu tiên dùng \*\*Hotspot phát từ điện thoại\*\* hoặc router nội bộ.
 
-2. Trên cả 2 máy, mở Terminal tại thư mục `lan\_chat-socket` và chạy:
+2. Trên cả 2 máy, mở Terminal tại thư mục `lan_chat-socket` và chạy:
 
 ```bash
    python main.py
