@@ -147,7 +147,7 @@ Chọn giao diện mạng đang kết nối (ví dụ **Wi-Fi**) trên Wireshark
   tcp.port == 5000
   ```
 
-  *(Nhấp chuột phải vào một gói tin TCP → chọn **Follow → TCP Stream** để quan sát rõ chuỗi gói tin `HI|`, `MSG|`, `TYPING|`, `FILE|`, `BYE|`.)*
+  *(Nhấp chuột phải vào một gói tin TCP → chọn **Follow → TCP Stream** để quan sát chuỗi gói tin `HI|`, `MSG|`, `TYPING|`, `FILE|`, `BYE|`.)*
 
 ### Các kịch bản kiểm thử xử lý lỗi đã hỗ trợ
 
